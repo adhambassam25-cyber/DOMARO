@@ -178,6 +178,11 @@
   ],
   "redirects": [
     {
+      "source": "/products/musk-collection-musk-duhn-5-in-1-p-s-p-bb-rp-eachv",
+      "destination": "/products/musk-collection-musk-duhn-5-in-1-p-s-p-bb-rp-each",
+      "permanent": true
+    },
+    {
       "source": "/product.html",
       "destination": "/shop",
       "permanent": true
