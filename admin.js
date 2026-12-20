@@ -1784,7 +1784,7 @@ function renderProductsAdmin(){
       <div class="admin-product-image"><img src="${esc(p.image_path || 'assets/hero.svg')}" alt="${esc(p.name)}"></div>
       <div class="admin-product-main">
         <div class="admin-product-title-row">
-          <div><h3>${esc(p.name)}</h3><span>${p.brand?`${esc(String(p.brand).toUpperCase())} · `:''}${esc(String(p.category).toUpperCase())} · ${esc(p.size_ml)} ML</span></div>
+          <div><h3>${esc(p.name)}</h3><span>${p.brand?`${esc(String(p.brand).toUpperCase())} · `:''}${esc(String(p.category).toUpperCase())}${p.size_ml ? ` · ${esc(p.size_ml)} ML` : ''}</span></div>
           <div class="admin-product-badges">
             <span class="mini-status ${p.active?'mini-live':'mini-hidden'}">${p.active?'LIVE':'HIDDEN'}</span>
             <span class="mini-status ${stockClass}">${stockState}</span>
@@ -1938,7 +1938,8 @@ function openProductModal(product=null){
   document.getElementById('product-brand').value=product?.brand || '';
   document.getElementById('product-category').value=product?.category || 'men';
   document.getElementById('product-display-order').value=product?.display_order ?? '';
-  document.getElementById('product-size').value=product?.size_ml || 200;
+  document.getElementById('product-size').value=product?.size_ml ?? (product?.category==='boxes' ? '' : 200);
+  syncProductSizeRequirement();
   document.getElementById('product-price').value=product?.price || 2000;
   document.getElementById('product-compare-price').value=product?.compare_at_price ?? '';
   document.getElementById('product-cost-price').value=product?.cost_price ?? '';
@@ -1964,6 +1965,18 @@ function openProductModal(product=null){
   productModal.hidden=false;
   document.body.classList.add('modal-open');
 }
+
+function syncProductSizeRequirement(){
+  const category=document.getElementById('product-category').value;
+  const sizeField=document.getElementById('product-size');
+  const optional=category==='boxes';
+  sizeField.required=!optional;
+  sizeField.placeholder=optional ? 'Not required for boxes' : '200';
+  const sizeLabel=sizeField.closest('div')?.querySelector('label');
+  if(sizeLabel) sizeLabel.innerHTML=optional ? 'Size (ML) <span class="field-optional">optional for boxes</span>' : 'Size (ML)';
+}
+
+document.getElementById('product-category').addEventListener('change',syncProductSizeRequirement);
 
 function closeProductModal(){
   productModal.hidden=true;
@@ -2027,7 +2040,8 @@ productForm.addEventListener('submit',async e=>{
   const category=document.getElementById('product-category').value;
   const displayOrderRaw=document.getElementById('product-display-order').value.trim();
   const display_order=displayOrderRaw==='' ? null : Number(displayOrderRaw);
-  const size_ml=Number(document.getElementById('product-size').value);
+  const sizeRaw=document.getElementById('product-size').value.trim();
+  const size_ml=sizeRaw==='' ? null : Number(sizeRaw);
   const price=Number(document.getElementById('product-price').value);
   const compareRaw=document.getElementById('product-compare-price').value.trim();
   const compare_at_price=compareRaw==='' ? null : Number(compareRaw);
@@ -2058,7 +2072,7 @@ productForm.addEventListener('submit',async e=>{
     return;
   }
 
-  if(!name || !size_ml || price<0 || (compare_at_price!==null && compare_at_price<0) || (cost_price!==null && cost_price<0)){
+  if(!name || (category!=='boxes' && (!size_ml || size_ml<=0)) || (size_ml!==null && (!Number.isInteger(size_ml) || size_ml<=0)) || price<0 || (compare_at_price!==null && compare_at_price<0) || (cost_price!==null && cost_price<0)){
     productFormError.textContent='Please complete the required product information.';
     return;
   }
