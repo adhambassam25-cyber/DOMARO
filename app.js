@@ -210,18 +210,18 @@ async function loadCatalog(){
     window.DOMARO_SHIPPING_FEE=SHIPPING_FEE;
 
     products=data.map(p=>{
+    products=data.map(p=>{
+      const isBox=String(p.category||'').toLowerCase()==='boxes';
       const variants=(Array.isArray(productVariants)?productVariants:[]).filter(v=>v.product_id===p.id).map(v=>({
-        id:v.id,sku:String(v.sku||''),label:String(v.label||`${v.size_ml} ML`),size_ml:Number(v.size_ml),size:`${Number(v.size_ml)} ML`,price:Number(v.price),compareAtPrice:v.compare_at_price==null?null:Number(v.compare_at_price),stockQuantity:v.stock_quantity===null?null:Number(v.stock_quantity),inStock:Boolean(v.in_stock),active:Boolean(v.active),isDefault:Boolean(v.is_default),sortOrder:Number(v.sort_order||0)
+        id:v.id,sku:String(v.sku||''),label:isBox?'Gift Box':String(v.label||(v.size_ml==null?'':`${v.size_ml} ML`)),size_ml:isBox||v.size_ml==null?null:Number(v.size_ml),size:isBox||v.size_ml==null?'':`${Number(v.size_ml)} ML`,price:Number(v.price),compareAtPrice:v.compare_at_price==null?null:Number(v.compare_at_price),stockQuantity:v.stock_quantity===null?null:Number(v.stock_quantity),inStock:Boolean(v.in_stock),active:Boolean(v.active),isDefault:Boolean(v.is_default),sortOrder:Number(v.sort_order||0)
       }));
       if(!variants.length){
-        variants.push({id:null,sku:'',label:`${Number(p.size_ml)} ML`,size_ml:Number(p.size_ml),size:`${Number(p.size_ml)} ML`,price:Number(p.price),compareAtPrice:p.compare_at_price==null?null:Number(p.compare_at_price),stockQuantity:p.stock_quantity===null?null:Number(p.stock_quantity),inStock:Boolean(p.in_stock),active:true,isDefault:true,sortOrder:0});
+        variants.push({id:null,sku:'',label:isBox?'Gift Box':(p.size_ml==null?'':`${Number(p.size_ml)} ML`),size_ml:isBox||p.size_ml==null?null:Number(p.size_ml),size:isBox||p.size_ml==null?'':`${Number(p.size_ml)} ML`,price:Number(p.price),compareAtPrice:p.compare_at_price==null?null:Number(p.compare_at_price),stockQuantity:p.stock_quantity===null?null:Number(p.stock_quantity),inStock:Boolean(p.in_stock),active:true,isDefault:true,sortOrder:0});
       }
-      const defaultVariant=variants.find(v=>v.isDefault) || variants[0];
-      const gallery=(Array.isArray(productImages)?productImages:[]).filter(i=>i.product_id===p.id).map(i=>({id:i.id,path:optimizedImage(i.image_path),alt:i.alt_text||p.name,sortOrder:Number(i.sort_order||0)}));
       const availableVariants=variants.filter(variantAvailable);
       const minPrice=Math.min(...variants.filter(v=>v.active!==false).map(v=>v.price));
       return {
-        id:p.id,name:p.name,type:String(p.category||'').toLowerCase()==='boxes'?'Gift Box':'Eau de Parfum',price:Number.isFinite(minPrice)?minPrice:Number(p.price),compareAtPrice:p.compare_at_price==null?null:Number(p.compare_at_price),size:defaultVariant?.size || `${p.size_ml} ML`,size_ml:defaultVariant?.size_ml || Number(p.size_ml),img:optimizedImage(p.image_path) || 'assets/hero.svg',cat:p.category,
+        id:p.id,name:p.name,type:String(p.category||'').toLowerCase()==='boxes'?'Gift Box':'Eau de Parfum',price:Number.isFinite(minPrice)?minPrice:Number(p.price),compareAtPrice:p.compare_at_price==null?null:Number(p.compare_at_price),size:isBox?'':(defaultVariant?.size || (p.size_ml==null?'':`${p.size_ml} ML`)),size_ml:isBox||p.size_ml==null?null:(defaultVariant?.size_ml ?? Number(p.size_ml)),img:optimizedImage(p.image_path) || 'assets/hero.svg',cat:p.category,
         badge:availableVariants.length ? String(p.category).toUpperCase() : 'OUT OF STOCK',stockQuantity:p.stock_quantity===null?null:Number(p.stock_quantity),inStock:availableVariants.length>0,active:Boolean(p.active),brand:String(p.brand||'').trim(),story:String(p.story||'').trim(),topNotes:String(p.top_notes||'').trim(),heartNotes:String(p.heart_notes||'').trim(),baseNotes:String(p.base_notes||'').trim(),keyNotes:String(p.key_notes||'').trim(),desc:p.description||'',hasVariants:Boolean(p.has_variants)||variants.length>1,variants,gallery
       };
     });
@@ -275,7 +275,7 @@ function productCard(p, priority=false){
       <div class="product-info">
         ${brandLine}
         <h3>${escapeTrackHtml(p.name)}</h3>
-        <div class="meta">${escapeTrackHtml(p.type)} · ${activeVariants.length>1 ? `${activeVariants.length} SIZES` : escapeTrackHtml(p.size)}</div>
+        <div class="meta">${escapeTrackHtml(p.type)}${String(p.cat||'').toLowerCase()==='boxes'?'':` · ${activeVariants.length>1 ? `${activeVariants.length} SIZES` : escapeTrackHtml(p.size)}`}</div>
         <div class="price-row"><span class="product-price-stack">${priceHtml}</span><span class="meta">${escapeTrackHtml(String(p.cat || '').toUpperCase())}</span></div>
       </div>
     </a>
@@ -778,7 +778,7 @@ function renderProductDetail(){
         <h1>${escapeTrackHtml(p.name)}</h1>
         <div class="product-facts">
           <span>${escapeTrackHtml(String(p.cat || '').toUpperCase())}</span>
-          <span id="product-selected-size">${escapeTrackHtml(initialVariant?.size || p.size)}</span>
+          ${String(p.cat||'').toLowerCase()==='boxes'?'':`<span id="product-selected-size">${escapeTrackHtml(initialVariant?.size || p.size)}</span>`}
           <span>${escapeTrackHtml(p.type)}</span>
         </div>
         <div class="price product-detail-price" id="product-selected-price" style="font-size:22px;margin:18px 0">${Number(initialVariant?.compareAtPrice ?? p.compareAtPrice)>Number(initialVariant?.price ?? p.price)?`<span class="old-price">${money(initialVariant?.compareAtPrice ?? p.compareAtPrice)}</span><span class="sale-price">${money(initialVariant?.price ?? p.price)}</span>`:money(initialVariant?.price ?? p.price)}</div>
@@ -804,7 +804,7 @@ function renderProductDetail(){
     </div>
 
     <div class="product-accordion-wide accordion">
-      <details open><summary>PRODUCT INFORMATION</summary><p>${p.brand ? `Brand: ${escapeTrackHtml(p.brand)}<br>` : ''}Size: <span id="product-info-size">${escapeTrackHtml(initialVariant?.size || p.size)}</span><br>Category: ${escapeTrackHtml(String(p.cat || '').charAt(0).toUpperCase()+String(p.cat || '').slice(1))}<br>Price: <span id="product-info-price">${money(initialVariant?.price ?? p.price)}</span></p></details>
+      <details open><summary>PRODUCT INFORMATION</summary><p>${p.brand ? `Brand: ${escapeTrackHtml(p.brand)}<br>` : ''}${String(p.cat||'').toLowerCase()==='boxes'?'':`Size: <span id="product-info-size">${escapeTrackHtml(initialVariant?.size || p.size)}</span><br>`}Category: ${escapeTrackHtml(String(p.cat || '').charAt(0).toUpperCase()+String(p.cat || '').slice(1))}<br>Price: <span id="product-info-price">${money(initialVariant?.price ?? p.price)}</span></p></details>
       <details><summary>DELIVERY</summary><p>Cairo &amp; Giza: delivery within a maximum of 2 days. Other governorates may vary depending on destination, courier availability and order volume. The delivery fee is calculated automatically at checkout based on your governorate and area.</p></details>
     </div>
     <section id="product-recommendations" class="product-recommendations-v30"></section>`;
