@@ -210,7 +210,6 @@ async function loadCatalog(){
     window.DOMARO_SHIPPING_FEE=SHIPPING_FEE;
 
     products=data.map(p=>{
-    products=data.map(p=>{
       const isBox=String(p.category||'').toLowerCase()==='boxes';
       const variants=(Array.isArray(productVariants)?productVariants:[]).filter(v=>v.product_id===p.id).map(v=>({
         id:v.id,sku:String(v.sku||''),label:isBox?'Gift Box':String(v.label||(v.size_ml==null?'':`${v.size_ml} ML`)),size_ml:isBox||v.size_ml==null?null:Number(v.size_ml),size:isBox||v.size_ml==null?'':`${Number(v.size_ml)} ML`,price:Number(v.price),compareAtPrice:v.compare_at_price==null?null:Number(v.compare_at_price),stockQuantity:v.stock_quantity===null?null:Number(v.stock_quantity),inStock:Boolean(v.in_stock),active:Boolean(v.active),isDefault:Boolean(v.is_default),sortOrder:Number(v.sort_order||0)
