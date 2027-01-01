@@ -172,6 +172,14 @@
       "destination": "/seo-generated/categories/men.html"
     },
     {
+      "source": "/products/dark-lavender",
+      "destination": "/product.html?id=dark-lavender"
+    },
+    {
+      "source": "/products/sandalwood",
+      "destination": "/product.html?id=sandalwood"
+    },
+    {
       "source": "/products/:id",
       "destination": "/seo-generated/products/:id.html"
     }
