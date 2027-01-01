@@ -218,6 +218,8 @@ async function loadCatalog(){
         variants.push({id:null,sku:'',label:isBox?'Gift Box':(p.size_ml==null?'':`${Number(p.size_ml)} ML`),size_ml:isBox||p.size_ml==null?null:Number(p.size_ml),size:isBox||p.size_ml==null?'':`${Number(p.size_ml)} ML`,price:Number(p.price),compareAtPrice:p.compare_at_price==null?null:Number(p.compare_at_price),stockQuantity:p.stock_quantity===null?null:Number(p.stock_quantity),inStock:Boolean(p.in_stock),active:true,isDefault:true,sortOrder:0});
       }
       const availableVariants=variants.filter(variantAvailable);
+      const defaultVariant=variants.find(v=>v.isDefault) || availableVariants[0] || variants[0];
+      const gallery=(Array.isArray(productImages)?productImages:[]).filter(image=>image.product_id===p.id).map(image=>({path:optimizedImage(image.image_path),alt:image.alt_text||p.name})).filter(image=>image.path);
       const minPrice=Math.min(...variants.filter(v=>v.active!==false).map(v=>v.price));
       return {
         id:p.id,name:p.name,type:String(p.category||'').toLowerCase()==='boxes'?'Gift Box':'Eau de Parfum',price:Number.isFinite(minPrice)?minPrice:Number(p.price),compareAtPrice:p.compare_at_price==null?null:Number(p.compare_at_price),size:isBox?'':(defaultVariant?.size || (p.size_ml==null?'':`${p.size_ml} ML`)),size_ml:isBox||p.size_ml==null?null:(defaultVariant?.size_ml ?? Number(p.size_ml)),img:optimizedImage(p.image_path) || 'assets/hero.svg',cat:p.category,
